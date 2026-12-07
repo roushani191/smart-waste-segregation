@@ -1,85 +1,178 @@
-# Smart Waste Segregation using CNN and Transfer Learning
+# ♻️ AI-Based Smart Waste Segregation
 
-Classifies waste images (cardboard, glass, metal, paper, plastic, trash) with a CNN
-and transfer learning (MobileNetV2, ResNet50V2, EfficientNetB0), compared against a
-baseline CNN trained from scratch. Includes a Streamlit demo, a webcam demo, TFLite
-export, and an optional Raspberry Pi servo sorter.
+An AI-powered waste classification system built using **Convolutional Neural Networks (CNN) and MobileNetV2 Transfer Learning**. The application identifies different types of waste from images and provides suitable disposal recommendations.
 
-## Project structure
+## 📌 Project Overview
 
-```
+Improper waste disposal and waste mixing create environmental challenges. This project aims to make waste identification easier through image classification and provide guidance for proper waste disposal.
+
+The system uses a pre-trained MobileNetV2 model to classify waste images into six categories.
+
+## 🎯 Objectives
+
+- Automate waste classification using deep learning.
+- Identify different categories of waste from images.
+- Provide appropriate disposal-bin recommendations.
+- Promote awareness of proper waste segregation.
+
+## ✨ Key Features
+
+- Image-based waste classification.
+- MobileNetV2 transfer learning model.
+- Six waste categories.
+- Prediction confidence score.
+- Category-specific disposal recommendations.
+- Flask-based web application.
+- Separate webcam demonstration script.
+
+## 🧠 Waste Categories
+
+| Category | Disposal Recommendation |
+|---|---|
+| Cardboard | Blue Recycling Bin |
+| Glass | Glass Recycling Bin |
+| Metal | Metal Recycling Bin |
+| Paper | Paper Recycling Bin |
+| Plastic | Plastic Recycling Bin |
+| Trash | General Waste Bin |
+
+## ⚙️ Technologies Used
+
+- **Programming:** Python
+- **Deep Learning:** CNN, MobileNetV2
+- **Framework:** TensorFlow / Keras
+- **Backend:** Flask
+- **Frontend:** HTML, CSS, JavaScript
+- **Image Processing:** NumPy, Pillow
+- **Development Tools:** VS Code, Jupyter Notebook, Git, GitHub
+
+## 🏗️ Project Structure
+
+```text
 smart-waste-segregation/
+│
 ├── data/
-│   ├── raw/dataset-resized/<class>/*.jpg   <- put the TrashNet dataset here
-│   ├── processed/{train,val,test}/         <- created by split_data.py
-│   └── custom_test/<class>/*.jpg           <- your own photos (10-15 per class)
+│   └── raw/
+│       └── dataset-resized/
+│
+├── hardware/
+│   └── rpi_inference.py
+│
+├── model/
+│   └── mobilenetv2.keras
+│
+├── notebooks/
+│
+├── report/
+│
+├── results/
+│   ├── class_distribution.png
+│   └── sample_images.png
+│
 ├── src/
-│   ├── config.py          all settings in one place
-│   ├── explore_data.py    step 1: counts + charts
-│   ├── split_data.py      step 2: 70/15/15 stratified split
-│   ├── data_loader.py     datasets + class weights
-│   ├── model.py           baseline CNN + transfer learning models
-│   ├── train.py           step 3/4: training (2 phases for transfer learning)
-│   ├── evaluate.py        step 5: report + confusion matrix
-│   ├── compare_models.py  step 6: comparison table for the report
-│   ├── export_tflite.py   step 7: TensorFlow Lite export
-│   └── predict.py         single-image prediction
-├── app/
-│   ├── app.py             Streamlit demo
-│   └── webcam_demo.py     live OpenCV demo
-├── hardware/rpi_inference.py   optional Raspberry Pi + servo
-├── models/    results/    report/
+│   ├── config.py
+│   ├── data_loader.py
+│   ├── model.py
+│   ├── train.py
+│   ├── evaluate.py
+│   ├── predict.py
+│   └── compare_models.py
+│
+├── static/
+│   ├── script.js
+│   └── style.css
+│
+├── templates/
+│   └── index.html
+│
+├── app.py
+├── test_model.py
+├── webcam_demo.py
 └── requirements.txt
 ```
 
-## Setup (VS Code, Python 3.10 or 3.11)
+## 🔄 Methodology
+
+1. **Dataset Collection:** Collect waste images belonging to six categories.
+2. **Data Preprocessing:** Resize images to 224 × 224 pixels and prepare them for model input.
+3. **Model Development:** Use CNN-based learning and MobileNetV2 transfer learning.
+4. **Model Training:** Train and evaluate the classification model.
+5. **Prediction:** Load the trained model and classify the uploaded waste image.
+6. **Recommendation:** Display the predicted category, confidence score and disposal guidance.
+
+## 🚀 Installation and Execution
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/roushani191/smart-waste-segregation.git
+```
+
+### 2. Navigate to the project directory
+
+```bash
+cd smart-waste-segregation
+```
+
+### 3. Create a virtual environment
 
 ```bash
 python -m venv venv
-venv\Scripts\activate          # Windows   (Mac/Linux: source venv/bin/activate)
-pip install -r requirements.txt
 ```
 
-Run every command below from the project root.
+### 4. Activate the environment
 
-## Run order
+**Windows:**
 
 ```bash
-python src/explore_data.py                  # 1. dataset charts
-python src/split_data.py                    # 2. train/val/test split
-
-python src/train.py --model baseline        # 3. benchmark CNN from scratch
-python src/train.py --model mobilenetv2     # 4. transfer learning
-python src/train.py --model resnet50v2
-python src/train.py --model efficientnetb0
-
-python src/evaluate.py --model mobilenetv2                 # 5. test-set results
-python src/evaluate.py --model mobilenetv2 --data custom   #    your own photos
-python src/compare_models.py                               # 6. comparison table
-
-python src/export_tflite.py --model mobilenetv2            # 7. TFLite
-
-python src/predict.py path/to/image.jpg                    # quick prediction
-streamlit run app/app.py                                   # demo app
-python app/webcam_demo.py                                  # live webcam demo
+venv\Scripts\activate
 ```
 
-On a CPU-only laptop, start with `baseline` and `mobilenetv2`. Add the heavier
-models later, or train them on Google Colab and copy the `.keras` files into `models/`.
+### 5. Install dependencies
 
-## Which output goes in which report chapter
+```bash
+pip install -r requirements.txt
+pip install Flask
+```
 
-| Report chapter | File(s) in results/ |
-|---|---|
-| Ch. 4 Dataset | class_distribution.png, sample_images.png, split_summary.csv |
-| Ch. 4 Training strategy | <model>_curves.png |
-| Ch. 6 Test results | <model>_test_report.txt, <model>_test_confusion.png |
-| Ch. 6 Model comparison | model_comparison.csv, model_comparison.png |
-| Ch. 6 Real-world test | <model>_custom_report.txt, <model>_custom_confusion.png |
+### 6. Run the application
 
-## Known limitations (mention these in your report)
+```bash
+python app.py
+```
 
-- TrashNet has several photos of the same object, so random splits can leak near-duplicates; the custom test set gives a more honest estimate.
-- The "trash" class is small (about 5% of the data); class weights and augmentation are used to compensate.
-- There is no "empty / background" class, so the system may guess when no item is shown. The confidence threshold reduces this; adding a background class is a good future improvement.
-- Only one item per image; mixed waste in one frame is not handled (future work: object detection with YOLO).
+Open your browser and visit:
+
+```text
+http://127.0.0.1:5000/
+```
+
+## 📊 Results
+
+The trained model predicts one of the six waste categories and provides a corresponding disposal recommendation.
+
+Dataset visualization:
+
+![Sample Waste Images](results/sample_images.png)
+
+![Class Distribution](results/class_distribution.png)
+
+## 🔮 Future Enhancements
+
+- Improve classification accuracy with additional training data.
+- Extend the system to identify multiple waste objects in one image.
+- Integrate IoT-enabled smart waste bins.
+- Enhance real-time waste detection.
+- Explore deployment on edge devices such as Raspberry Pi.
+
+## 👩‍💻 Project Information
+
+**Project Type:** Academic Minor Project
+
+**Domain:** Artificial Intelligence and Machine Learning
+
+**GitHub Repository:** [Smart Waste Segregation](https://github.com/roushani191/smart-waste-segregation)
+
+---
+
+⭐ If you find this project interesting, feel free to explore the repository!
